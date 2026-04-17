@@ -1,0 +1,620 @@
+<!-- DESIGN CAVEATS:
+- Colors extracted from live Honeycomb UI at localhost:8080 via computed styles
+- Font is Roboto (Honeycomb's actual font) — loaded locally via system fallback since no CDN allowed
+- Sidebar icons are inline SVGs approximating Honeycomb's icon set; not pixel-identical
+- Honeycomb logo is an SVG approximation of the multi-colored honeycomb mark
+- Stat card hover animations match the described component behavior; timing may differ slightly
+- Schema descriptions are sample text, not actual AI-generated content
+- Chart placeholders omitted — Data Pulse page has no charts in its design
+- The "(last 2h)" sublabel styling is interpreted as smaller/muted text within the existing label
+- Debug state switcher panel is hidden by default; press Shift+D or add ?debug=1 to URL to reveal
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Pulse — Honeycomb</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Top Banner -->
+    <div class="top-banner" role="banner">
+      You're using Honeycomb's Free Plan! <a href="#">Upgrade to Pro</a> or <a href="#">request a trial of our Enterprise version</a>.
+    </div>
+
+    <div class="app-body">
+      <!-- Sidebar Navigation -->
+      <aside class="sidebar" role="navigation" aria-label="Main navigation">
+        <a href="#" class="sidebar-logo" aria-label="Honeycomb home">
+          <!-- Honeycomb logo approximation -->
+          <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="8" cy="6" r="4" fill="#4CAF50"/>
+            <circle cx="18" cy="6" r="4" fill="#FF9800"/>
+            <circle cx="4" cy="16" r="4" fill="#2196F3"/>
+            <circle cx="14" cy="16" r="4" fill="#9C27B0"/>
+            <circle cx="24" cy="16" r="4" fill="#F44336"/>
+            <text x="12" y="27" font-size="8" fill="#33383F" font-weight="bold" text-anchor="middle">h</text>
+          </svg>
+          Development
+        </a>
+
+        <button class="env-selector" aria-label="Switch environment">
+          <div>
+            <div class="env-selector-label">Environment</div>
+            <div class="env-selector-name">production</div>
+          </div>
+          <span class="env-selector-arrow">&#9656;</span>
+        </button>
+
+        <nav class="sidebar-nav" aria-label="Primary">
+          <a href="#" class="sidebar-nav-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M3 10.5L10 4l7 6.5M5 9v7a1 1 0 001 1h3v-4h2v4h3a1 1 0 001-1V9"/>
+            </svg>
+            Home
+          </a>
+          <a href="#" class="sidebar-nav-item active" aria-current="page">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M4 5h12M4 10h8M4 15h10"/>
+              <circle cx="16" cy="13" r="3"/>
+            </svg>
+            Data Pulse
+          </a>
+          <a href="#" class="sidebar-nav-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M3 3h14v14H3zM3 7h14M7 7v10"/>
+            </svg>
+            Query
+          </a>
+          <a href="#" class="sidebar-nav-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="3" y="3" width="5" height="5" rx="1"/><rect x="12" y="3" width="5" height="5" rx="1"/>
+              <rect x="3" y="12" width="5" height="5" rx="1"/><rect x="12" y="12" width="5" height="5" rx="1"/>
+            </svg>
+            Boards
+          </a>
+          <a href="#" class="sidebar-nav-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M10 3v4M10 17v-4M3 10h4M17 10h-4"/>
+              <circle cx="10" cy="10" r="3"/>
+            </svg>
+            Triggers
+          </a>
+          <a href="#" class="sidebar-nav-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M3 14l4-8 4 5 3-3 3 6"/>
+              <path d="M3 16h14"/>
+            </svg>
+            SLOs
+          </a>
+          <a href="#" class="sidebar-nav-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="6" cy="10" r="2"/><circle cx="14" cy="6" r="2"/><circle cx="14" cy="14" r="2"/>
+              <path d="M8 10l4-3M8 10l4 3"/>
+            </svg>
+            Service Map
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-divider"></div>
+          <a href="#" class="sidebar-nav-item">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M10 3a4 4 0 014 4v2a4 4 0 01-8 0V7a4 4 0 014-4zM4 17c0-3 2.7-5 6-5s6 2 6 5"/>
+            </svg>
+            Account
+            <span class="sidebar-badge" aria-label="3 notifications">3</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="main-content" id="main-content" aria-label="Data Pulse" role="main">
+        <!-- ===== SUCCESS STATE: Recent events exist (hasRecentEvents: true) ===== -->
+        <div id="state-success" class="page-state">
+
+          <!-- Hero Section -->
+          <section class="hero-section" aria-label="Data status">
+            <div class="hero-icon">
+              <div class="hero-icon-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+            </div>
+            <h1 class="hero-title">Data is <span class="accent">flowing</span></h1>
+            <p class="hero-subtitle">Your first telemetry data has arrived. Here's a snapshot of the last 2 hours across your services.</p>
+            <div class="hero-meta">
+              <span class="hero-badge">
+                <span class="live-dot" aria-hidden="true"></span>
+                production
+              </span>
+              <span class="hero-badge">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6"/>
+                  <path d="M8 4v4l3 2"/>
+                </svg>
+                First event 47 min ago
+              </span>
+            </div>
+          </section>
+
+          <!-- Stats Row -->
+          <section class="stats-row" aria-label="Telemetry statistics">
+            <article class="stat-card stat-card--success" aria-label="Events received in last 2 hours">
+              <div class="stat-card-header">
+                <div class="stat-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M2 12l3-4 3 2 3-5 3 3"/>
+                    <path d="M2 14h12"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-value">14,283</div>
+              <div class="stat-card-label">Events Received <span class="stat-card-sublabel">(last 2h)</span></div>
+            </article>
+
+            <article class="stat-card stat-card--info" aria-label="Columns detected">
+              <div class="stat-card-header">
+                <div class="stat-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="2" y="2" width="4" height="12" rx="1"/>
+                    <rect x="8" y="5" width="4" height="9" rx="1"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-value">42</div>
+              <div class="stat-card-label">Columns Detected</div>
+            </article>
+
+            <article class="stat-card stat-card--warning" aria-label="Services found">
+              <div class="stat-card-header">
+                <div class="stat-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="5" cy="8" r="2"/><circle cx="11" cy="5" r="2"/><circle cx="11" cy="11" r="2"/>
+                    <path d="M7 8l2-2M7 8l2 2"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-value">3</div>
+              <div class="stat-card-label">Services Found</div>
+            </article>
+
+            <article class="stat-card stat-card--neutral" aria-label="Datasets created">
+              <div class="stat-card-header">
+                <div class="stat-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <ellipse cx="8" cy="4" rx="5" ry="2"/>
+                    <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4"/>
+                    <path d="M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-value">2</div>
+              <div class="stat-card-label">Datasets Created</div>
+            </article>
+          </section>
+
+          <!-- Tabs -->
+          <section class="tabs-container" aria-label="Data exploration tabs">
+            <div class="tabs-header" role="tablist" aria-label="Data views">
+              <button class="tab-button active" role="tab" aria-selected="true" aria-controls="panel-schema" id="tab-schema" data-tab="schema">
+                Schema <span class="tab-count">42</span>
+              </button>
+              <button class="tab-button" role="tab" aria-selected="false" aria-controls="panel-services" id="tab-services" data-tab="services">
+                Services <span class="tab-count">3</span>
+              </button>
+              <button class="tab-button" role="tab" aria-selected="false" aria-controls="panel-events" id="tab-events" data-tab="events">
+                Sample Events <span class="tab-count">3</span>
+              </button>
+              <button class="tab-button" role="tab" aria-selected="false" aria-controls="panel-insights" id="tab-insights" data-tab="insights">
+                Data Insights <span class="tab-count">5</span>
+              </button>
+            </div>
+
+            <!-- Schema Panel -->
+            <div class="tab-panel active" role="tabpanel" id="panel-schema" aria-labelledby="tab-schema">
+              <div class="schema-toolbar">
+                <div class="schema-search">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4"/>
+                    <path d="M10 10l3 3"/>
+                  </svg>
+                  <input type="text" placeholder="Search columns..." aria-label="Search schema columns" id="schema-search-input">
+                </div>
+                <span class="schema-count"><span id="schema-visible-count">10</span> of 42 columns</span>
+              </div>
+
+              <table class="schema-table" aria-label="Schema columns">
+                <thead>
+                  <tr>
+                    <th style="width:40%">Column Name</th>
+                    <th style="width:15%">Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody id="schema-table-body">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+
+              <div class="schema-show-more" id="schema-show-more">
+                <button id="schema-toggle-btn" aria-label="Show all columns">Show all 42 columns</button>
+              </div>
+
+              <div class="ai-attribution">
+                <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                  <path d="M6 1l1.5 3.5L11 6l-3.5 1.5L6 11 4.5 7.5 1 6l3.5-1.5z"/>
+                </svg>
+                Descriptions generated by AI
+              </div>
+            </div>
+
+            <!-- Services Panel -->
+            <div class="tab-panel" role="tabpanel" id="panel-services" aria-labelledby="tab-services">
+              <div class="services-grid" id="services-grid">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Sample Events Panel -->
+            <div class="tab-panel" role="tabpanel" id="panel-events" aria-labelledby="tab-events">
+              <div class="sample-event-viewer">
+                <div class="sample-event-header">
+                  <div class="sample-event-title">
+                    Raw Event
+                    <span class="sample-event-service">
+                      <span class="live-dot" aria-hidden="true"></span>
+                      api-gateway
+                    </span>
+                  </div>
+                  <div class="sample-event-nav">
+                    <button id="event-prev" aria-label="Previous event" disabled>&lsaquo;</button>
+                    <span class="sample-event-counter"><span id="event-current">1</span> / <span id="event-total">3</span></span>
+                    <button id="event-next" aria-label="Next event">&rsaquo;</button>
+                  </div>
+                </div>
+                <div class="sample-event-body" id="event-body">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Insights Panel -->
+            <div class="tab-panel" role="tabpanel" id="panel-insights" aria-labelledby="tab-insights">
+              <div class="insights-header">
+                <div class="insights-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <path d="M8 1l2 5h5l-4 3 1.5 5L8 11 3.5 14 5 9 1 6h5z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="insights-title">Schema Analysis</div>
+                </div>
+                <span class="insights-badge">Based on detected fields</span>
+              </div>
+              <ul class="insights-list" id="insights-list" aria-label="Data insights">
+                <!-- Populated by JS -->
+              </ul>
+            </div>
+          </section>
+
+          <!-- Next Steps -->
+          <section class="next-steps" aria-label="Recommended next steps">
+            <h2 class="next-steps-title">Next Steps</h2>
+            <div class="next-steps-grid">
+              <a href="#" class="step-card step-card--info">
+                <span class="step-number">1</span>
+                <div class="step-icon">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 3h14v14H3zM3 7h14M7 7v10"/>
+                  </svg>
+                </div>
+                <div class="step-label">Run your first query</div>
+                <div class="step-desc">Explore your data with Honeycomb's powerful query builder.</div>
+                <span class="step-cta">Open Query Builder <span aria-hidden="true">&rarr;</span></span>
+              </a>
+              <a href="#" class="step-card step-card--success">
+                <span class="step-number">2</span>
+                <div class="step-icon">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 10h2l2-6 3 12 2-6h5"/>
+                  </svg>
+                </div>
+                <div class="step-label">Explore a trace</div>
+                <div class="step-desc">Follow a request through your distributed system end to end.</div>
+                <span class="step-cta">View Traces <span aria-hidden="true">&rarr;</span></span>
+              </a>
+              <a href="#" class="step-card step-card--warning">
+                <span class="step-number">3</span>
+                <div class="step-icon">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 14l4-8 4 5 3-3 3 6"/>
+                    <path d="M3 16h14"/>
+                  </svg>
+                </div>
+                <div class="step-label">Set up an SLO</div>
+                <div class="step-desc">Define service level objectives to track reliability targets.</div>
+                <span class="step-cta">Create SLO <span aria-hidden="true">&rarr;</span></span>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===== STALE STATE: Datasets exist but 0 events in 2h window ===== -->
+        <div id="state-stale" class="page-state" style="display:none">
+          <section class="hero-section" aria-label="Data status">
+            <div class="hero-icon">
+              <div class="hero-icon-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+              </div>
+            </div>
+            <h1 class="hero-title">Data was <span class="accent--stale">received</span></h1>
+            <p class="hero-subtitle">No events in the last 2 hours, but your environment has 42 columns across 2 dataset(s).</p>
+            <div class="hero-meta">
+              <span class="hero-badge">
+                <span class="live-dot" aria-hidden="true" style="background: var(--color-text-tertiary); animation: none;"></span>
+                production
+              </span>
+              <span class="hero-badge">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6"/>
+                  <path d="M8 4v4l3 2"/>
+                </svg>
+                Last event 4 hours ago
+              </span>
+            </div>
+          </section>
+
+          <!-- Stats Row — same layout, 0 events -->
+          <section class="stats-row" aria-label="Telemetry statistics">
+            <article class="stat-card stat-card--neutral" aria-label="Events received in last 2 hours">
+              <div class="stat-card-header">
+                <div class="stat-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M2 12l3-4 3 2 3-5 3 3"/><path d="M2 14h12"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-value">0</div>
+              <div class="stat-card-label">Events Received <span class="stat-card-sublabel">(last 2h)</span></div>
+            </article>
+            <article class="stat-card stat-card--info">
+              <div class="stat-card-header">
+                <div class="stat-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <rect x="2" y="2" width="4" height="12" rx="1"/><rect x="8" y="5" width="4" height="9" rx="1"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-value">42</div>
+              <div class="stat-card-label">Columns Detected</div>
+            </article>
+            <article class="stat-card stat-card--warning">
+              <div class="stat-card-header">
+                <div class="stat-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="5" cy="8" r="2"/><circle cx="11" cy="5" r="2"/><circle cx="11" cy="11" r="2"/>
+                    <path d="M7 8l2-2M7 8l2 2"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-value">3</div>
+              <div class="stat-card-label">Services Found</div>
+            </article>
+            <article class="stat-card stat-card--neutral">
+              <div class="stat-card-header">
+                <div class="stat-card-icon">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <ellipse cx="8" cy="4" rx="5" ry="2"/>
+                    <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4"/>
+                    <path d="M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="stat-card-value">2</div>
+              <div class="stat-card-label">Datasets Created</div>
+            </article>
+          </section>
+
+          <!-- Tabs — same as success, schema/services/insights still visible -->
+          <section class="tabs-container" aria-label="Data exploration tabs">
+            <div class="tabs-header" role="tablist" aria-label="Data views">
+              <button class="tab-button active" role="tab" aria-selected="true" data-tab="schema-stale">
+                Schema <span class="tab-count">42</span>
+              </button>
+              <button class="tab-button" role="tab" aria-selected="false" data-tab="services-stale">
+                Services <span class="tab-count">3</span>
+              </button>
+              <button class="tab-button" role="tab" aria-selected="false" data-tab="events-stale">
+                Sample Events <span class="tab-count">0</span>
+              </button>
+              <button class="tab-button" role="tab" aria-selected="false" data-tab="insights-stale">
+                Data Insights <span class="tab-count">5</span>
+              </button>
+            </div>
+
+            <div class="tab-panel active" id="panel-schema-stale">
+              <div class="schema-toolbar">
+                <div class="schema-search">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4"/><path d="M10 10l3 3"/>
+                  </svg>
+                  <input type="text" placeholder="Search columns..." aria-label="Search schema columns">
+                </div>
+                <span class="schema-count">42 columns</span>
+              </div>
+              <table class="schema-table">
+                <thead>
+                  <tr>
+                    <th style="width:40%">Column Name</th>
+                    <th style="width:15%">Type</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody id="schema-table-body-stale">
+                  <!-- Populated by JS (same schema data) -->
+                </tbody>
+              </table>
+              <div class="ai-attribution">
+                <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 1l1.5 3.5L11 6l-3.5 1.5L6 11 4.5 7.5 1 6l3.5-1.5z"/></svg>
+                Descriptions generated by AI
+              </div>
+            </div>
+
+            <div class="tab-panel" id="panel-services-stale">
+              <div class="services-grid" id="services-grid-stale"></div>
+            </div>
+
+            <div class="tab-panel" id="panel-events-stale">
+              <div class="empty-state" style="padding: var(--space-8) 0;">
+                <div class="empty-icon" style="width:48px;height:48px;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:24px;height:24px;">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                  </svg>
+                </div>
+                <div class="empty-title" style="font-size:var(--font-size-md);">No recent sample events</div>
+                <p class="empty-desc" style="font-size:var(--font-size-sm);">No events have been received in the last 2 hours. Send new telemetry to see sample events here.</p>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="panel-insights-stale">
+              <div class="insights-header">
+                <div class="insights-icon" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1l2 5h5l-4 3 1.5 5L8 11 3.5 14 5 9 1 6h5z"/></svg>
+                </div>
+                <div><div class="insights-title">Schema Analysis</div></div>
+                <span class="insights-badge">Based on detected fields</span>
+              </div>
+              <ul class="insights-list" id="insights-list-stale" aria-label="Data insights"></ul>
+            </div>
+          </section>
+
+          <!-- Next Steps (same) -->
+          <section class="next-steps" aria-label="Recommended next steps">
+            <h2 class="next-steps-title">Next Steps</h2>
+            <div class="next-steps-grid">
+              <a href="#" class="step-card step-card--info">
+                <span class="step-number">1</span>
+                <div class="step-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h14v14H3zM3 7h14M7 7v10"/></svg></div>
+                <div class="step-label">Run your first query</div>
+                <div class="step-desc">Explore your data with Honeycomb's powerful query builder.</div>
+                <span class="step-cta">Open Query Builder <span aria-hidden="true">&rarr;</span></span>
+              </a>
+              <a href="#" class="step-card step-card--success">
+                <span class="step-number">2</span>
+                <div class="step-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h2l2-6 3 12 2-6h5"/></svg></div>
+                <div class="step-label">Explore a trace</div>
+                <div class="step-desc">Follow a request through your distributed system end to end.</div>
+                <span class="step-cta">View Traces <span aria-hidden="true">&rarr;</span></span>
+              </a>
+              <a href="#" class="step-card step-card--warning">
+                <span class="step-number">3</span>
+                <div class="step-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 14l4-8 4 5 3-3 3 6"/><path d="M3 16h14"/></svg></div>
+                <div class="step-label">Set up an SLO</div>
+                <div class="step-desc">Define service level objectives to track reliability targets.</div>
+                <span class="step-cta">Create SLO <span aria-hidden="true">&rarr;</span></span>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===== LOADING STATE ===== -->
+        <div id="state-loading" class="page-state" style="display:none">
+          <div class="loading-state" aria-live="polite" aria-label="Analyzing your data">
+            <div class="loading-hex" aria-hidden="true">
+              <svg viewBox="0 0 80 80">
+                <path class="hex-path" d="M40 5 L70 22 L70 58 L40 75 L10 58 L10 22 Z"/>
+              </svg>
+            </div>
+            <div class="loading-percent" id="loading-percent">0%</div>
+            <div class="loading-bar">
+              <div class="loading-bar-fill" id="loading-bar-fill"></div>
+            </div>
+            <div class="loading-steps">
+              <div class="loading-step active" id="step-schema">
+                <span class="loading-step-dot"></span>
+                Schema
+              </div>
+              <div class="loading-step-connector"></div>
+              <div class="loading-step" id="step-services">
+                <span class="loading-step-dot"></span>
+                Analyzing services
+              </div>
+              <div class="loading-step-connector"></div>
+              <div class="loading-step" id="step-fields">
+                <span class="loading-step-dot"></span>
+                Describing fields
+              </div>
+              <div class="loading-step-connector"></div>
+              <div class="loading-step" id="step-insights">
+                <span class="loading-step-dot"></span>
+                Generating insights
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== EMPTY STATE (no datasets at all) ===== -->
+        <div id="state-empty" class="page-state" style="display:none">
+          <div class="empty-state" aria-live="polite">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <ellipse cx="12" cy="6" rx="8" ry="3"/>
+                <path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/>
+                <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>
+              </svg>
+            </div>
+            <h1 class="empty-title">Waiting for data</h1>
+            <p class="empty-desc">Send your first telemetry events to Honeycomb. We'll automatically detect your schema, services, and provide insights once data arrives.</p>
+            <div class="polling-indicator">
+              <span class="polling-dot" aria-hidden="true"></span>
+              Checking for new data...
+            </div>
+            <button class="btn btn--primary" id="check-again-btn">Check Again</button>
+          </div>
+        </div>
+
+        <!-- ===== ERROR STATE ===== -->
+        <div id="state-error" class="page-state" style="display:none">
+          <div class="error-state">
+            <div class="error-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M12 2L2 20h20L12 2z"/>
+                <path d="M12 9v4M12 16v1"/>
+              </svg>
+            </div>
+            <h1 class="error-title">Unable to analyze data</h1>
+            <p class="error-desc">Something went wrong while analyzing your telemetry data. This may be a temporary issue.</p>
+            <div class="error-code">Error: Failed to fetch schema description — upstream timeout after 30s (describeSchema endpoint returned 504)</div>
+            <button class="btn btn--primary" id="retry-btn">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="width:14px;height:14px;" aria-hidden="true">
+                <path d="M2 8a6 6 0 0111.3-2.8M14 8a6 6 0 01-11.3 2.8"/>
+                <path d="M14 2v4h-4M2 14v-4h4"/>
+              </svg>
+              Retry
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Prototype State Switcher (not part of actual feature) -->
+  <div class="state-switcher" role="region" aria-label="Prototype state switcher">
+    <div class="state-switcher-title">View State</div>
+    <button class="active" data-state="success">&#9679; Recent Events (flowing)</button>
+    <button data-state="stale">&#9679; Stale Data (received)</button>
+    <button data-state="loading">&#9679; Loading</button>
+    <button data-state="empty">&#9679; Empty (no data)</button>
+    <button data-state="error">&#9679; Error</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
